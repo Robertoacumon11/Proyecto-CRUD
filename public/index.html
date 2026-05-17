@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Contactos</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>
+                    <i class="fas fa-address-book"></i> Gestión de Contactos
+                </h1>
+                <button class="btn btn-primary" onclick="abrirModalCrear()">
+                    <i class="fas fa-plus"></i> Nuevo Contacto
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stats-bar-inner">
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span>Total Contactos</span>
+                    <strong id="statTotal">0</strong>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-search"></i></div>
+                <div class="stat-info">
+                    <span>Resultados</span>
+                    <strong id="statFiltrados">0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-search">
+                <span class="search-icon"><i class="fas fa-search"></i></span>
+                <input 
+                    type="text" 
+                    id="buscar" 
+                    class="input-search" 
+                    placeholder="Buscar por nombre, email, teléfono o ciudad..."
+                    onkeyup="filtrarContactos()"
+                >
+            </div>
+        </div>
+
+        <!-- Sección de contactos -->
+        <section class="contactos-section">
+            <div class="section-header">
+                <span class="section-title">Directorio</span>
+            </div>
+
+            <div id="mensajeVacio" class="mensaje-vacio" style="display: none;">
+                <i class="fas fa-users"></i>
+                <p>No hay contactos registrados. <a href="#" onclick="abrirModalCrear()">Agregar el primero</a></p>
+            </div>
+            
+            <div id="gridContactos" class="grid-contactos"></div>
+        </section>
+    </main>
+
+    <!-- Modal Crear/Editar -->
+    <div id="modalContacto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitulo">Nuevo Contacto</h2>
+                <button class="btn-close" onclick="cerrarModal()">&times;</button>
+            </div>
+            
+            <form id="formContacto" onsubmit="guardarContacto(event)">
+                <div class="form-body">
+                    <div class="form-group">
+                        <label for="nombre">Nombre <span class="requerido">*</span></label>
+                        <input type="text" id="nombre" name="nombre" required placeholder="Nombre completo">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email <span class="requerido">*</span></label>
+                            <input type="email" id="email" name="email" required placeholder="correo@empresa.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono">Teléfono <span class="requerido">*</span></label>
+                            <input type="tel" id="telefono" name="telefono" required placeholder="+1 000 000 0000">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ciudad">Ciudad</label>
+                        <input type="text" id="ciudad" name="ciudad" placeholder="Ciudad / Región">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notas">Notas</label>
+                        <textarea id="notas" name="notas" rows="3" placeholder="Observaciones o información adicional..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Detalles -->
+    <div id="modalVer" class="modal">
+        <div class="modal-content modal-detalles">
+            <div class="modal-header">
+                <h2 id="verNombre"></h2>
+                <button class="btn-close" onclick="cerrarModalVer()">&times;</button>
+            </div>
+            
+            <div class="detalles-content">
+                <div class="detalle-item">
+                    <label>Email</label>
+                    <p id="verEmail"></p>
+                </div>
+                <div class="detalle-item">
+                    <label>Teléfono</label>
+                    <p id="verTelefono"></p>
+                </div>
+                <div class="detalle-item">
+                    <label>Ciudad</label>
+                    <p id="verCiudad"></p>
+                </div>
+                <div class="detalle-item">
+                    <label>Fecha de Registro</label>
+                    <p id="verFecha"></p>
+                </div>
+                <div class="detalle-item" style="grid-column: 1 / -1;">
+                    <label>Notas</label>
+                    <p id="verNotas"></p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalVer()">Cerrar</button>
+                <button type="button" class="btn btn-warning" onclick="editarContactoModal()">
+                    <i class="fas fa-edit"></i> Editar
+                </button>
+                <button type="button" class="btn btn-danger" onclick="eliminarContactoModal()">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div id="notificacion" class="notificacion"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
